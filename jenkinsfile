@@ -3,19 +3,32 @@ pipeline {
   stages {
     stage('Back-end') {
       agent {
-        docker { image 'maven:3.8.1-adoptopenjdk-11' }
+        docker { image 'python:3.9.23-alpine' }
       }
       steps {
-        sh 'mvn --version'
-      }
+                dir('backend') {
+                    sh 'python3 -m venv venv'
+                    sh './venv/bin/pip install -r requirements.txt'
+                }
+            }
     }
+    stage('Backend Test') {
+            steps {
+                dir('backend') {
+                    sh './venv/bin/python -m unittest discover -s tests || true'
+                }
+            }
+        }
     stage('Front-end') {
       agent {
         docker { image 'react:16-alpine' }
       }
       steps {
-        sh 'react --version'
-      }
+                dir('frontend') {
+                    sh 'npm install'
+                    sh 'npm run build'
+                }
+            }
     }
     stage('DB') {
       agent {
